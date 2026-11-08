@@ -99,3 +99,39 @@ select '44444444-4444-4444-8444-444444444443', true, 2, '¡Felicidades! Ahí est
 where not exists (
   select 1 from invitation_rsvps where party_id = '44444444-4444-4444-8444-444444444443'
 );
+
+-- ---------------------------------------------------------------------------
+-- Demo orders, so Detalle de pedido has something to show locally.
+--   • the demo couple's order, linked to the invitation above — 4 chairs
+--     against 5 confirmed guests, so the "faltan sillas" warning shows;
+--   • a second order with no invitation, to try "Crear invitación de boda".
+-- Variants are looked up by product name: their ids come from the import.
+-- ---------------------------------------------------------------------------
+insert into customers (id, name, phone)
+values ('55555555-5555-4555-8555-555555555555', 'Carlos Méndez (demo)', '50588882222')
+on conflict (id) do nothing;
+
+insert into orders (id, customer_id, status, pickup_date, agreed_return_date, billed_days)
+values
+  ('66666666-6666-4666-8666-666666666661', '22222222-2222-4222-8222-222222222222',
+   'confirmed', current_date + 99, current_date + 101, 2),
+  ('66666666-6666-4666-8666-666666666662', '55555555-5555-4555-8555-555555555555',
+   'confirmed', current_date + 40, current_date + 41, 1)
+on conflict (id) do nothing;
+
+insert into order_lines (order_id, variant_id, quantity, unit_price)
+select o.id, v.id, x.qty, x.price
+from (values
+  ('66666666-6666-4666-8666-666666666661'::uuid, 'Silla Tiffany', 4, 40),
+  ('66666666-6666-4666-8666-666666666661'::uuid, 'Mesa Redonda para 10 personas', 1, 150),
+  ('66666666-6666-4666-8666-666666666662'::uuid, 'Silla Tiffany', 80, 40)
+) as x(order_id, product, qty, price)
+join orders o on o.id = x.order_id
+join lateral (
+  select v.id from variants v join products p on p.id = v.product_id
+  where p.name = x.product order by v.label nulls first limit 1
+) v on true
+where not exists (select 1 from order_lines l where l.order_id = o.id);
+
+update invitations set order_id = '66666666-6666-4666-8666-666666666661'
+where id = '33333333-3333-4333-8333-333333333333';

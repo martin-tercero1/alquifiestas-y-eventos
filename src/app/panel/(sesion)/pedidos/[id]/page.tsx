@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { loadOrder } from "@/lib/admin/loadOrder";
+import { loadOrderInvitation } from "@/lib/admin/loadInvitation";
 import { currentStaff } from "@/lib/supabase/server";
 import { DetallePedido } from "./DetallePedido";
 
@@ -24,7 +25,11 @@ export default async function PedidoPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const [order, staff] = await Promise.all([loadOrder(id), currentStaff()]);
+  const [order, staff, invitation] = await Promise.all([
+    loadOrder(id),
+    currentStaff(),
+    loadOrderInvitation(id),
+  ]);
 
   if (!order) notFound();
 
@@ -36,6 +41,7 @@ export default async function PedidoPage({
       order={order}
       canDelete={isTechAdmin}
       canIssueComprobante={isStaff}
+      invitation={invitation}
     />
   );
 }

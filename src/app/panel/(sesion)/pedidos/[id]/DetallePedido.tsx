@@ -19,6 +19,8 @@ import {
 } from "@/lib/admin/order";
 import { EliminarSheet } from "@/components/ui/EliminarSheet";
 import { ComprobanteBoton } from "./ComprobanteBoton";
+import { InvitacionSeccion } from "./InvitacionSeccion";
+import type { OrderInvitation } from "@/lib/admin/loadInvitation";
 import { customerWhatsappLink, proformaSummary } from "@/lib/admin/share";
 import {
   CancelarSheet,
@@ -76,8 +78,11 @@ export function DetallePedido({
   order,
   canDelete = false,
   canIssueComprobante = false,
+  invitation = null,
 }: {
   order: OrderDetail;
+  /** The wedding invitation tied to this order, if any (Brief 06). */
+  invitation?: OrderInvitation | null;
   /** Only a technical admin gets the hard-delete control; absent otherwise. */
   canDelete?: boolean;
   /** Only a technical admin can generate the comprobante PDF (Brief 04 §9). */
@@ -360,6 +365,9 @@ export function DetallePedido({
           </Link>
         )}
       </section>
+
+      {/* ---- Wedding invitation (Brief 06) ---- */}
+      <InvitacionSeccion order={order} invitation={invitation} onSaved={onSaved} />
 
       {/* ---- Money ---- */}
       <section className="mt-8 rounded-lg border border-rule bg-paper p-5">

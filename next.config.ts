@@ -13,7 +13,20 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/boda/:path*",
-        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }],
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+          // A party's URL carries its token; "Cómo llegar" must not hand it to Maps.
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
+      },
+      {
+        // The couple's page: the URL is a credential. No indexing, and no
+        // Referer leaking it to Google Maps or WhatsApp when they tap out.
+        source: "/mi-boda/:path*",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
       },
     ];
   },

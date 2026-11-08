@@ -65,6 +65,8 @@ supabase stop         # free the RAM; data is kept for next start
 | `/catalogo/[categoria]/[articulo]` | Item detail, with variant picker |
 | `/solicitar` | Reservation request — checks availability and writes a real order |
 | `/contacto` | Address, croquis, hours, WhatsApp |
+| `/boda/[slug]` · `/boda/[slug]/[token]` | Wedding invitation (Brief 06): view-only, or a party's personal link with RSVP. Never indexed |
+| `/mi-boda/[adminToken]` | The couple's private page: responses, guest list, invitation editor |
 
 Catalog pages are statically rendered and revalidate every 5 minutes, so a price entered in the database appears without a deploy.
 

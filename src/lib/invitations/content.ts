@@ -100,6 +100,43 @@ export function parseContent(raw: unknown): InvitationContent {
   };
 }
 
+/**
+ * The inverse of parseContent: what gets stored. Empty strings become absent
+ * keys, so the stored JSON stays as small and readable as the form allows.
+ */
+export function serializeContent(c: InvitationContent): Record<string, unknown> {
+  const venueJson = (v: Venue | null) =>
+    v && v.name.trim()
+      ? prune({ name: v.name, address: v.address, maps_url: v.mapsUrl, time: v.time })
+      : undefined;
+  return prune({
+    v: 1,
+    partner_a: c.partnerA,
+    partner_b: c.partnerB,
+    kicker: c.kicker,
+    intro: c.intro,
+    ceremony: venueJson(c.ceremony),
+    reception: venueJson(c.reception),
+    itinerary: c.itinerary
+      .filter((it) => it.title.trim())
+      .map((it) => prune({ time: it.time, title: it.title })),
+    dress_code: c.dressCode,
+    gifts: c.gifts,
+    cover_photo: c.coverPhoto,
+  });
+}
+
+function prune(o: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(o)) {
+    if (v === null || v === undefined) continue;
+    if (typeof v === "string" && !v.trim()) continue;
+    if (Array.isArray(v) && v.length === 0) continue;
+    out[k] = typeof v === "string" ? v.trim() : v;
+  }
+  return out;
+}
+
 /** "Ana & Luis" — or whichever half exists, so a half-filled draft still renders. */
 export function coupleNames(c: InvitationContent): string {
   return [c.partnerA, c.partnerB].filter(Boolean).join(" & ") || "Nuestra boda";

@@ -663,6 +663,17 @@ export type Database = {
         Returns: Json;
       };
       // ---- Wedding invitations (brief 06). All return {ok, error?, ...}. ----
+      create_invitation: {
+        Args: {
+          p_order_id: string | null;
+          p_customer_id: string | null;
+          p_slug: string;
+          p_event_date: string;
+          p_theme?: string;
+          p_content?: Json | null;
+        };
+        Returns: Json;
+      };
       invitation_public: {
         Args: { p_slug: string };
         Returns: Json;
@@ -688,6 +699,38 @@ export type Database = {
       };
       invitation_admin: {
         Args: { p_admin_token: string };
+        Returns: Json;
+      };
+      invitation_admin_update: {
+        Args: {
+          p_admin_token: string;
+          p_content: Json;
+          p_rsvp_deadline: string | null;
+          p_publish?: boolean | null;
+        };
+        Returns: Json;
+      };
+      invitation_admin_save_party: {
+        Args: {
+          p_admin_token: string;
+          p_party_id: string | null;
+          p_name: string;
+          p_seats_allowed: number;
+          p_phone?: string | null;
+        };
+        Returns: Json;
+      };
+      invitation_admin_remove_party: {
+        Args: { p_admin_token: string; p_party_id: string };
+        Returns: Json;
+      };
+      invitation_admin_record_rsvp: {
+        Args: {
+          p_admin_token: string;
+          p_party_id: string;
+          p_attending: boolean;
+          p_seats?: number | null;
+        };
         Returns: Json;
       };
       issue_comprobante: {
