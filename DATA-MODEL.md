@@ -103,13 +103,25 @@ The system issues an **internal comprobante only**. The pre-printed membretadas 
 
 ## Security
 
-Row-level security is on for every table, and `anon` has **no table access at all**. It gets exactly three things:
+Row-level security is on for every table, and `anon` has **no table access at all**. It gets exactly these things:
 
 1. `public_catalog` — a view exposing only **published + priced** variants, and only customer-safe columns
-2. `availability_for_variants` — returns counts, never records
+2. `availability_for_variant(s)` — returns counts, never records
 3. `submit_reservation_request` — creates a pending request
+4. the wedding-invitation entry points (brief 06): `invitation_public`, `invitation_party`, `invitation_mark_opened`, `invitation_submit_rsvp`, and the `invitation_admin*` family, which is gated by the couple's secret admin token rather than a login
 
 `products.internal_note` (staff notes like *"Stock desactualizado"*, *"Los 3 valen 500"*) is absent from the view and unreachable by any granted path. `availability_conflicts` exposes customer names and is revoked from `anon`.
+
+**Granting to `authenticated` does not keep anon out on its own.** Postgres gives `EXECUTE` on every new function to `PUBLIC`, and Supabase's default privileges grant `anon` explicitly as well. That is how `issue_comprobante` (SECURITY DEFINER, no auth check in the body) stayed callable with the publishable key for any order id until `20261108120000_revoke_anon_from_staff_definer_functions`. Every staff-only SECURITY DEFINER function therefore needs `revoke execute … from public, anon`. Since then:
+
+| SECURITY DEFINER function | anon | authenticated | Guard in the body |
+|---|---|---|---|
+| `availability_for_variant(s)`, `submit_reservation_request`, `invitation_*` | yes | yes | public by design (invitations check their token) |
+| `issue_comprobante` | **no** | yes | `auth.uid() is null` → `no_autorizado` |
+| `update_order_details`, `save_push_subscription`, `delete_push_subscription` | no | yes | `auth.uid()` |
+| `create_product`, `create_category`, `add_variant`, `set_product_option`, `admin_delete_order/customer/product` | no | yes | `is_tech_admin()` |
+| `is_tech_admin` | no | yes | — |
+| `handle_new_staff_user`, `notify_new_order` (triggers) | no | no | trigger-only; `EXECUTE` is not checked when a trigger fires |
 
 The service-role key is confined to `scripts/` and never prefixed `NEXT_PUBLIC_`.
 
@@ -125,6 +137,11 @@ Probed with the anon client rather than assumed:
 | `public_catalog` | readable |
 | `availability_for_variants` | callable |
 | `submit_reservation_request` | callable |
+| `invitation_public`, `invitation_admin` (bogus slug/token) | callable, `not_found` |
+| `issue_comprobante`, `update_order_details`, `save/delete_push_subscription`, `is_tech_admin` | `permission denied` |
+| `create_product`, `create_category`, `add_variant`, `set_product_option`, `admin_delete_order/product/customer` | `permission denied` |
+
+Re-probed over HTTP on 2026-11-08 after the revoke. As staff (`set role authenticated` plus a JWT `sub`, rolled back), `issue_comprobante` still issues a numbered comprobante with the customer block; with no session it returns `no_autorizado`.
 
 A full anonymous booking was exercised end to end: the client read the catalog, booked 100 units (order created as `pending_request`, `billed_days` 3, price snapshotted, total C$ 12,000), then asked for 250 and got `{ok: false, error: "unavailable", available: 200}` with no order written. All test data removed afterwards.
 
