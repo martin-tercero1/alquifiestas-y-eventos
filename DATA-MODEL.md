@@ -345,3 +345,34 @@ update variants
 ```
 
 Marking it `staff` is what stops the next `import:prices` run putting the recovered value back.
+
+---
+
+## Wedding invitations (brief 06)
+
+Three tables, three audiences. See [`docs/brief-06-invitaciones-digitales.md`](docs/brief-06-invitaciones-digitales.md) for the product side.
+
+| Table | |
+|---|---|
+| `invitations` | one per wedding; optional `order_id` (must share the order's customer — trigger), human `slug`, secret `admin_token`, `status` draft/published/archived, `content` jsonb (≤ 64 KB, shape validated in the app) |
+| `invitation_parties` | one per personal link: name, `seats_allowed`, phone (digits), secret `token`. Removed by `removed_at`, never deleted |
+| `invitation_rsvps` | **append-only**; latest row per party wins (`created_at` defaults to `clock_timestamp()` so two answers in one transaction still order). Staff cannot update them either |
+
+Views (`security_invoker`, staff only): `invitation_party_status` (party + latest answer) and `invitation_headcount` (parties, seats allowed / confirmed / pending, attending / declined / pending parties).
+
+**Who reaches what.** Staff use the tables directly with the usual flat policies (no delete) plus `create_invitation`. Nobody else touches a table. The couple and guests go through `SECURITY DEFINER` functions keyed by a 128-bit token:
+
+| Function | Caller | Returns / does |
+|---|---|---|
+| `invitation_public(slug)` | anyone | published content only — no tokens, guests, phones, price |
+| `invitation_party(slug, token)` | guest | content + that party's name, seats, last answer. Both slug *and* token must match |
+| `invitation_mark_opened(token)` | guest page, client side | sets `opened_at` once. Not on server render: WhatsApp's preview crawler would mark every party as seen |
+| `invitation_submit_rsvp(slug, token, …)` | guest | validates seats ≤ allowed and the deadline (`business_today()`, America/Managua); ≥ 5 answers per party per minute → `rate_limited` |
+| `invitation_admin(admin_token)` | couple | invitation, headcount, full party list with tokens |
+| `invitation_admin_update / _save_party / _remove_party / _record_rsvp` | couple | edit content and deadline, publish/unpublish, manage parties (8-digit phones get 505), take a phone answer even past the deadline. Archived = read-only |
+
+Errors are data (`{ok: false, error: 'not_found' | 'invalid_seats' | 'rsvp_closed' | …}`), like `submit_reservation_request`. A draft, an archived invitation and a wrong token all look like `not_found`.
+
+### Verified
+
+`tests.invitations_suite()` (run by `pnpm db:test`) — 25 cases, role-impersonated as anon and authenticated: table and view denial, helper functions unreachable, drafts hidden, no private data in public payloads, cross-slug tokens rejected, seat limits, latest-answer-wins, rate limit, deadline, soft removal, archived read-only, no staff delete or RSVP rewrite. Also probed over HTTP with the publishable key: all five relations `permission denied`; `create_invitation`, `invitation_record_rsvp`, `invitation_by_admin_token` `permission denied`; the public entry points callable and returning `not_found` for unknown input.

@@ -1,12 +1,12 @@
 /**
- * Runs the availability engine regression suite.
+ * Runs the database regression suites.
  *
  *   pnpm db:test
  *
- * The suite lives in the database (tests.availability_suite) because the engine
- * does, and testing the real SQL against real Postgres is the only test worth
- * having here. It runs inside a rolled-back subtransaction, so it is safe
- * against a database holding real orders.
+ * The suites live in the database (tests.*) because the logic does, and testing
+ * the real SQL against real Postgres is the only test worth having here. Each
+ * runs inside a rolled-back subtransaction, so it is safe against a database
+ * holding real orders.
  *
  * Exits non-zero if anything fails, so CI can use it.
  */
@@ -20,21 +20,29 @@ const url = checkDbUrl(process.env.SUPABASE_DB_URL);
 
 const sql = postgres(url, { prepare: false, onnotice: () => {} });
 
-try {
-  const results = await sql`select * from tests.availability_suite()`;
-  const failed = results.filter((r) => !r.passed);
+const SUITES = ["availability_suite", "invitations_suite"];
 
-  for (const row of results) {
-    console.log(`  ${row.passed ? "✓" : "✗"} ${row.case_name}`);
-    if (!row.passed) console.log(`      ${row.detail}`);
+try {
+  let total = 0;
+  let failedTotal = 0;
+
+  for (const suite of SUITES) {
+    console.log(`\n${suite}`);
+    const results = await sql.unsafe(`select * from tests.${suite}()`);
+    for (const row of results) {
+      console.log(`  ${row.passed ? "✓" : "✗"} ${row.case_name}`);
+      if (!row.passed) console.log(`      ${row.detail}`);
+    }
+    total += results.length;
+    failedTotal += results.filter((r) => !r.passed).length;
   }
 
   console.log(
-    `\n${results.length - failed.length}/${results.length} passed` +
-      (failed.length ? ` — ${failed.length} FAILED` : ""),
+    `\n${total - failedTotal}/${total} passed` +
+      (failedTotal ? ` — ${failedTotal} FAILED` : ""),
   );
 
-  if (failed.length > 0) process.exitCode = 1;
+  if (failedTotal > 0) process.exitCode = 1;
 } finally {
   await sql.end();
 }
