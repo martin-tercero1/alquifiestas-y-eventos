@@ -55,7 +55,13 @@ export function RsvpCard({
   useEffect(() => {
     if (marked.current) return;
     marked.current = true;
-    void supabase.rpc("invitation_mark_opened", { p_token: token });
+    // supabase-js builders are lazy: nothing is sent until .then() is called,
+    // so `void supabase.rpc(...)` alone would silently never fire. Failure is
+    // ignored — "visto" is a nicety, not something to bother a guest about.
+    supabase.rpc("invitation_mark_opened", { p_token: token }).then(
+      () => undefined,
+      () => undefined,
+    );
   }, [token]);
 
   const plural = party.seatsAllowed > 1;
