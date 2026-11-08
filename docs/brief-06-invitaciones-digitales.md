@@ -101,6 +101,8 @@ Cover → names, date, countdown → ceremony/reception with "Cómo llegar" (Map
 
 ## Build order
 
+> **Status (2026-11-08):** slice 1 applied to production (`tests.invitations_suite`, 25/25). Slice 2 built: `/boda/[slug]` (view-only), `/boda/[slug]/[token]` (RSVP), share image, `.ics` — code in `src/app/boda`, `src/components/invitacion`, `src/lib/invitations`. Content is still written by staff/dev as JSON (shape: `src/lib/invitations/content.ts`) until `/mi-boda` exists.
+
 1. Schema + RPCs + RLS, with tests in the existing style (verify with the publishable key that tables are unreadable and RPCs only leak what they should).
 2. Guest page + OG image + `.ics`, one theme, content edited by staff/dev directly. **This alone is enough for the first pilot.**
 3. `/mi-boda` admin (guest list, responses, export).

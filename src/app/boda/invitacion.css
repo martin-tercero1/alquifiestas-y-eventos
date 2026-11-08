@@ -1,0 +1,62 @@
+/* ==========================================================================
+   Invitation theme "clasico" (Brief 06).
+
+   Deliberately NOT the shop's palette: this page belongs to the couple. Warm
+   paper, olive ink, one muted brass accent. Fixed light palette in every
+   colour scheme — an invitation is a printed object, and a couple who chose
+   ivory does not want their guests' dark mode turning it charcoal.
+
+   Contrast (on --inv-paper): ink 12.9:1, ink-soft 6.4:1, accent-text 4.9:1.
+   ========================================================================== */
+
+.invitacion {
+  --inv-paper: #f6f1e7;
+  --inv-card: #fbf8f2;
+  --inv-ink: #2d3327;
+  --inv-ink-soft: #545c4b;
+  --inv-accent: #9a7b4f;
+  --inv-accent-text: #7f6237;
+  --inv-rule: #ddd3c1;
+  --inv-olive: #4a5a3c;
+  --inv-olive-dark: #3a4830;
+  --inv-tint: #ece4d4;
+
+  --inv-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+
+  color-scheme: light;
+  background: var(--inv-paper);
+  color: var(--inv-ink);
+}
+
+.invitacion .inv-serif {
+  font-family: var(--inv-serif);
+  font-feature-settings: "liga", "dlig";
+}
+
+/* A hairline ornament: rule — diamond — rule. */
+.invitacion .inv-ornament {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--inv-accent);
+}
+.invitacion .inv-ornament::before,
+.invitacion .inv-ornament::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--inv-rule);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .invitacion .inv-rise {
+    animation: inv-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .invitacion .inv-rise-2 { animation-delay: 120ms; }
+  .invitacion .inv-rise-3 { animation-delay: 240ms; }
+}
+
+@keyframes inv-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}

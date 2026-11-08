@@ -32,6 +32,7 @@
     "sharp": "^0.35.3"
   },
   "devDependencies": {
+    "@fontsource/cormorant-garamond": "^5.3.0",
     "@playwright/test": "^1.62.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",

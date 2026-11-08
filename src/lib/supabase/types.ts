@@ -662,6 +662,34 @@ export type Database = {
         Args: { p: Json };
         Returns: Json;
       };
+      // ---- Wedding invitations (brief 06). All return {ok, error?, ...}. ----
+      invitation_public: {
+        Args: { p_slug: string };
+        Returns: Json;
+      };
+      invitation_party: {
+        Args: { p_slug: string; p_token: string };
+        Returns: Json;
+      };
+      invitation_mark_opened: {
+        Args: { p_token: string };
+        Returns: undefined;
+      };
+      invitation_submit_rsvp: {
+        Args: {
+          p_slug: string;
+          p_token: string;
+          p_attending: boolean;
+          p_seats?: number | null;
+          p_dietary?: string | null;
+          p_message?: string | null;
+        };
+        Returns: Json;
+      };
+      invitation_admin: {
+        Args: { p_admin_token: string };
+        Returns: Json;
+      };
       issue_comprobante: {
         Args: { p_order_id: string; p_business_ruc?: string | null };
         Returns: Json;
