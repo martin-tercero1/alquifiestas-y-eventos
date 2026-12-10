@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond } from "next/font/google";
+import { invitationFontVars } from "@/lib/invitations/fonts";
 import "../boda/invitacion.css";
 
 /**
@@ -10,13 +10,6 @@ import "../boda/invitacion.css";
  * The URL carries the admin token: never indexed, never cached by a crawler
  * (next.config.ts adds X-Robots-Tag for /mi-boda too).
  */
-const cormorant = Cormorant_Garamond({
-  variable: "--font-cormorant",
-  subsets: ["latin"],
-  weight: ["500", "600"],
-  style: ["normal", "italic"],
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: { absolute: "Mi boda" },
@@ -29,5 +22,5 @@ export const viewport: Viewport = {
 };
 
 export default function MiBodaLayout({ children }: { children: React.ReactNode }) {
-  return <div className={`invitacion ${cormorant.variable} flex-1`}>{children}</div>;
+  return <div className={`invitacion ${invitationFontVars} flex-1`}>{children}</div>;
 }

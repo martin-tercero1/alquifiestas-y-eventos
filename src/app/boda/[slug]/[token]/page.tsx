@@ -39,6 +39,7 @@ export default async function PartyInvitationPage({ params }: PageProps<"/boda/[
   return (
     <InvitationView
       invitation={invitation}
+      envelope={{ to: party.name }}
       rsvp={
         <RsvpCard
           slug={slug}

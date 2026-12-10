@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond } from "next/font/google";
+import { invitationFontVars } from "@/lib/invitations/fonts";
 import "./invitacion.css";
 
 /**
@@ -11,13 +11,6 @@ import "./invitacion.css";
  * X-Robots-Tag header so the OG image and .ics are covered too.
  */
 
-const cormorant = Cormorant_Garamond({
-  variable: "--font-cormorant",
-  subsets: ["latin"],
-  weight: ["500", "600"],
-  style: ["normal", "italic"],
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false, nocache: true },
@@ -28,5 +21,5 @@ export const viewport: Viewport = {
 };
 
 export default function BodaLayout({ children }: { children: React.ReactNode }) {
-  return <div className={`invitacion ${cormorant.variable} flex-1`}>{children}</div>;
+  return <div className={`invitacion ${invitationFontVars} flex-1`}>{children}</div>;
 }

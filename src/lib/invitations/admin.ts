@@ -36,6 +36,7 @@ export type Headcount = {
 
 export type AdminInvitation = {
   slug: string;
+  theme: string;
   status: "draft" | "published" | "archived";
   eventDate: string;
   rsvpDeadline: string | null;
@@ -54,6 +55,7 @@ function parse(r: Raw): AdminInvitation {
   const h = (r.headcount ?? {}) as Raw;
   return {
     slug: String(inv.slug),
+    theme: String(inv.theme ?? "clasico"),
     status: (inv.status as AdminInvitation["status"]) ?? "draft",
     eventDate: String(inv.event_date),
     rsvpDeadline: s(inv.rsvp_deadline),
@@ -101,6 +103,7 @@ const MESSAGES: Record<string, string> = {
   invalid_seats: "Los cupos deben ser entre 1 y 50.",
   invalid_phone: "Revisá el número de WhatsApp.",
   too_many_parties: "Llegaste al máximo de 1000 invitaciones.",
+  invalid_theme: "Ese diseño no está disponible.",
   invalid_content: "Algún dato del texto no es válido. Revisá los campos.",
   deadline_after_event: "La fecha límite no puede ser después de la boda.",
   rate_limited: "Demasiados cambios seguidos. Esperá un minuto.",
@@ -132,6 +135,9 @@ export const adminActions = {
         p_phone: p.phone,
       }),
     ),
+
+  setTheme: (adminToken: string, theme: string) =>
+    call(supabase.rpc("invitation_admin_set_theme", { p_admin_token: adminToken, p_theme: theme })),
 
   removeParty: (adminToken: string, partyId: string) =>
     call(

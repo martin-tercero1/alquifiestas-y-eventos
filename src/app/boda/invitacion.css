@@ -1,15 +1,18 @@
 /* ==========================================================================
-   Invitation theme "clasico" (Brief 06).
+   Invitation themes (Brief 06). One structure, several designs: every colour
+   and face is a custom property, switched by [data-tema] on the invitation
+   (src/lib/invitations/themes.ts mirrors these values for the share image).
 
-   Deliberately NOT the shop's palette: this page belongs to the couple. Warm
-   paper, olive ink, one muted brass accent. Fixed light palette in every
-   colour scheme — an invitation is a printed object, and a couple who chose
-   ivory does not want their guests' dark mode turning it charcoal.
-
-   Contrast (on --inv-paper): ink 12.9:1, ink-soft 6.4:1, accent-text 4.9:1.
+   Fixed light palettes in every colour scheme — an invitation is a printed
+   object, and a couple who chose ivory or kraft does not want their guests'
+   dark mode turning it charcoal.
    ========================================================================== */
 
-.invitacion {
+/* ---- clasico (básico / default) ------------------------------------------
+   Warm paper, olive ink, one muted brass accent.
+   Contrast on --inv-paper: ink 12.9:1, ink-soft 6.4:1, accent-text 4.9:1. */
+.invitacion,
+.invitacion [data-tema="clasico"] {
   --inv-paper: #f6f1e7;
   --inv-card: #fbf8f2;
   --inv-ink: #2d3327;
@@ -22,15 +25,109 @@
   --inv-tint: #ece4d4;
 
   --inv-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --inv-script: var(--inv-serif);
+  --inv-card-radius: 3px;
+  --inv-card-border: 1px solid var(--inv-rule);
+  --inv-texture: none;
+}
 
+/* ---- rustico --------------------------------------------------------------
+   Hacienda: kraft paper, walnut ink, terracotta, dry sage. Style direction
+   "Nature Distilled" (ui-ux-pro-max): muted earth, handmade warmth, grain.
+   Contrast on --inv-paper #f1e6d3 (measured): ink 11.1:1, ink-soft 6.1:1,
+   accent-text 5.3:1, paper-on-sage buttons 5.1:1. --inv-accent (4.0:1) is
+   only used for ornaments and the large ampersand, never for body text. */
+.invitacion [data-tema="rustico"] {
+  --inv-paper: #f1e6d3;
+  --inv-card: #f8f1e4;
+  --inv-ink: #3b2a1e;
+  --inv-ink-soft: #65503f;
+  --inv-accent: #b5532c;
+  --inv-accent-text: #9a4423;
+  --inv-rule: #d8c4a5;
+  --inv-olive: #56653f;
+  --inv-olive-dark: #43502f;
+  --inv-tint: #eadcc4;
+
+  --inv-serif: var(--font-fraunces), "Fraunces", Georgia, serif;
+  --inv-script: var(--font-caveat), "Caveat", cursive;
+  --inv-card-radius: 10px;
+  /* A dashed "stitched" edge, like twine around a kraft card. */
+  --inv-card-border: 1.5px dashed #c9b28c;
+  /* Paper grain: an SVG noise tile, very faint, so it reads as texture and
+     never as dirt behind text. */
+  --inv-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.24 0 0 0 0 0.14 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.invitacion {
   color-scheme: light;
   background: var(--inv-paper);
+  color: var(--inv-ink);
+}
+
+/* The themed surface fills the page so the paper colour and grain reach the
+   edges, whatever the outer layout paints. */
+.invitacion .inv-surface {
+  background-color: var(--inv-paper);
+  background-image: var(--inv-texture);
   color: var(--inv-ink);
 }
 
 .invitacion .inv-serif {
   font-family: var(--inv-serif);
   font-feature-settings: "liga", "dlig";
+}
+
+/* Small label above the names ("Nos casamos"). */
+.invitacion .inv-kicker {
+  font-size: 0.75rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+/* Section labels inside cards ("Ceremonia", "Confirmá tu asistencia"). */
+.invitacion .inv-label {
+  font-size: 0.75rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.invitacion .inv-card {
+  border: var(--inv-card-border);
+  border-radius: var(--inv-card-radius);
+  background: var(--inv-card);
+}
+
+/* ---- rustico personality: handwritten accents ----------------------------
+   Caveat only where it reads as a hand-written note — the kicker, the
+   ampersand and card labels — and always large enough to stay legible
+   (≥ 1.375rem). Names, venues and every sentence stay in the serif. */
+.invitacion [data-tema="rustico"] .inv-kicker {
+  font-family: var(--inv-script);
+  font-size: 1.625rem;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.invitacion [data-tema="rustico"] .inv-label {
+  font-family: var(--inv-script);
+  font-size: 1.375rem;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.invitacion [data-tema="rustico"] .inv-amp {
+  font-family: var(--inv-script);
+  font-style: normal;
+  font-size: 0.7em;
+}
+/* Fraunces' soft, slightly wonky cut is the "rustic" serif; the optical axes
+   are set once here rather than per element. */
+.invitacion [data-tema="rustico"] .inv-serif {
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  /* Fraunces runs heavier than Cormorant at the same weight; 400 keeps the
+     names hand-set rather than headline-bold. */
+  font-weight: 400;
 }
 
 /* A hairline ornament: rule — diamond — rule. */
@@ -48,6 +145,12 @@
   background: var(--inv-rule);
 }
 
+/* Visible keyboard focus on every themed control. */
+.invitacion :is(a, button, input, textarea):focus-visible {
+  outline: 2px solid var(--inv-olive);
+  outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .invitacion .inv-rise {
     animation: inv-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -59,4 +162,191 @@
 @keyframes inv-rise {
   from { opacity: 0; transform: translateY(12px); }
   to   { opacity: 1; transform: none; }
+}
+
+/* ==========================================================================
+   Sobre — the envelope the invitation arrives in (EnvelopeIntro.tsx).
+   Layers, back to front: interior → tarjeta → bolsillo → solapa → sello.
+   Timeline after the tap (data-estado="abriendo"):
+     0ms     seal lifts away            (300ms)
+     250ms   flap turns open            (700ms; drops behind the card at 600ms)
+     850ms   card slides out            (950ms)
+     1900ms  "saliendo": the scene fades, the invitation rises underneath
+   ========================================================================== */
+
+.invitacion,
+.invitacion [data-tema="clasico"] {
+  --inv-env: #e8dec9;
+  --inv-env-flap: #e1d5bb;
+  --inv-env-inside: #cfc0a1;
+  --inv-env-crease: rgba(84, 92, 75, 0.28);
+  --inv-wax: #4a5a3c;
+  --inv-wax-hi: #75875f;
+  --inv-wax-ink: #e7e0cb;
+}
+.invitacion [data-tema="rustico"] {
+  --inv-env: #d3b78c;
+  --inv-env-flap: #cbad80;
+  --inv-env-inside: #a98a5e;
+  --inv-env-crease: rgba(59, 42, 30, 0.3);
+  --inv-wax: #94401f;
+  --inv-wax-hi: #c06a43;
+  --inv-wax-ink: #f3e1cb;
+}
+
+/* Paused entrances: the invitation waits under the envelope. */
+.invitacion [data-sobre="cerrado"] .inv-rise {
+  animation-play-state: paused;
+}
+
+.invitacion .inv-sobre {
+  transition: opacity 650ms ease;
+  touch-action: manipulation;
+}
+.invitacion .inv-sobre[data-estado="saliendo"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.invitacion .sobre-para,
+.invitacion .sobre-pista {
+  transition: opacity 400ms ease;
+}
+.invitacion .inv-sobre:not([data-estado="cerrado"]) :is(.sobre-para, .sobre-pista) {
+  opacity: 0;
+}
+
+.invitacion .sobre-escena {
+  display: block;
+  width: min(86vw, 25rem);
+  border-radius: 8px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.invitacion .sobre {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 10 / 7;
+  perspective: 1400px;
+  filter: drop-shadow(0 18px 22px rgba(45, 35, 25, 0.22)) drop-shadow(0 2px 3px rgba(45, 35, 25, 0.18));
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.invitacion .inv-sobre[data-estado="saliendo"] .sobre {
+  transform: translateY(-6%) scale(1.04);
+}
+
+.invitacion .sobre > span {
+  position: absolute;
+  display: block;
+}
+
+.invitacion .sobre-interior {
+  inset: 0;
+  border-radius: 6px;
+  background: var(--inv-env-inside);
+}
+
+.invitacion .sobre-tarjeta {
+  left: 6%;
+  right: 6%;
+  top: 7%;
+  height: 88%;
+  z-index: 2;
+  padding: 1.5rem 1rem 1rem;
+  text-align: center;
+  border-radius: var(--inv-card-radius);
+  background-color: var(--inv-card);
+  background-image: var(--inv-texture);
+  box-shadow: 0 0 0 1px var(--inv-rule), 0 -6px 14px -10px rgba(45, 35, 25, 0.35);
+  transition: transform 950ms cubic-bezier(0.22, 1, 0.36, 1) 850ms;
+}
+.invitacion .inv-sobre:not([data-estado="cerrado"]) .sobre-tarjeta {
+  transform: translateY(-58%);
+}
+
+.invitacion .sobre-bolsillo {
+  inset: 0;
+  z-index: 3;
+  border-radius: 6px;
+  background: var(--inv-env);
+  /* the front: side flaps meeting a little below the middle */
+  clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
+}
+
+.invitacion .sobre-solapa {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 58%;
+  z-index: 4;
+  background: var(--inv-env-flap);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center;
+  transition:
+    transform 700ms cubic-bezier(0.45, 0, 0.2, 1) 250ms,
+    z-index 0s linear 600ms;
+}
+.invitacion .inv-sobre:not([data-estado="cerrado"]) .sobre-solapa {
+  transform: rotateX(180deg);
+  z-index: 1;
+}
+
+/* Rústico: a length of twine around the envelope, under the seal. */
+.invitacion .sobre-cordel {
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  margin-left: -1.5px;
+  z-index: 4;
+  background: repeating-linear-gradient(170deg, #8a6a45 0 3px, #b08b5e 3px 6px);
+  transition: opacity 250ms ease;
+}
+.invitacion .inv-sobre:not([data-estado="cerrado"]) .sobre-cordel {
+  opacity: 0;
+}
+
+.invitacion .sobre-sello {
+  left: 50%;
+  top: 58%;
+  width: 4.25rem;
+  height: 4.25rem;
+  margin: -2.125rem 0 0 -2.125rem;
+  z-index: 5;
+  filter: drop-shadow(0 2px 2px rgba(30, 20, 10, 0.35));
+  transition:
+    transform 300ms cubic-bezier(0.4, 0, 1, 1),
+    opacity 300ms ease;
+}
+.invitacion .inv-sobre:not([data-estado="cerrado"]) .sobre-sello {
+  transform: translateY(-14px) scale(1.15);
+  opacity: 0;
+}
+.invitacion .sobre-iniciales {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+  color: var(--inv-wax-ink);
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.25);
+}
+
+/* An idle nudge, so the envelope reads as something to tap. */
+@media (prefers-reduced-motion: no-preference) {
+  .invitacion .inv-sobre[data-estado="cerrado"] .sobre {
+    animation: sobre-flota 4.5s ease-in-out infinite;
+  }
+}
+@keyframes sobre-flota {
+  0%, 100% { transform: translateY(0) rotate(-0.6deg); }
+  50%      { transform: translateY(-6px) rotate(0.4deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .invitacion .inv-sobre { transition-duration: 250ms; }
+  .invitacion .sobre * { transition: none !important; }
 }

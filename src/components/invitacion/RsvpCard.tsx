@@ -100,9 +100,9 @@ export function RsvpCard({
   return (
     <section
       aria-labelledby="rsvp-title"
-      className="rounded-[3px] border border-[var(--inv-rule)] bg-[var(--inv-card)] px-5 py-9 text-center shadow-[0_24px_48px_-32px_rgba(45,51,39,0.5)] sm:px-8"
+      className="inv-card px-5 py-9 text-center shadow-[0_24px_48px_-32px_rgba(45,51,39,0.5)] sm:px-8"
     >
-      <p className="text-xs tracking-[0.24em] text-[var(--inv-accent-text)] uppercase">
+      <p className="inv-label text-[var(--inv-accent-text)]">
         Confirmá tu asistencia
       </p>
       <h2 id="rsvp-title" className="inv-serif mt-3 text-[2rem] leading-tight font-medium">

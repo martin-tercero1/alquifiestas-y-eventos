@@ -9,6 +9,7 @@ import {
   type Venue,
 } from "@/lib/invitations/content";
 import { longDate } from "@/lib/format";
+import { THEME_LIST, themeOf } from "@/lib/invitations/themes";
 import { InvitationView } from "../InvitationView";
 import { Area, btn, Card, Field, Notice } from "./ui";
 
@@ -163,7 +164,7 @@ export function ContentTab({
           <InvitationView
             invitation={{
               slug: inv.slug,
-              theme: "clasico",
+              theme: inv.theme,
               eventDate: inv.eventDate,
               rsvpDeadline: form.rsvpDeadline || null,
               rsvpOpen: true,
@@ -191,6 +192,8 @@ export function ContentTab({
       className="grid gap-5"
     >
       {archived ? <Notice tone="error">Esta invitación está archivada: solo lectura.</Notice> : null}
+
+      <ThemePicker inv={inv} adminToken={adminToken} disabled={archived} onChange={onChange} />
 
       <Card>
         <h2 className="inv-serif text-2xl">Ustedes</h2>
@@ -375,6 +378,99 @@ function VenueCard({
           onChange={(x) => onChange("mapsUrl", x)}
         />
       </div>
+    </Card>
+  );
+}
+
+/**
+ * Choosing a design. Applied immediately (its own call, not part of the form),
+ * because it changes nothing the couple typed — only how it looks. "Vista
+ * previa" then shows the chosen design.
+ */
+function ThemePicker({
+  inv,
+  adminToken,
+  disabled,
+  onChange,
+}: {
+  inv: AdminInvitation;
+  adminToken: string;
+  disabled: boolean;
+  onChange: () => Promise<void>;
+}) {
+  const current = themeOf(inv.theme).id;
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function pick(id: string) {
+    if (id === current) return;
+    setBusy(id);
+    setError(null);
+    const r = await adminActions.setTheme(adminToken, id);
+    setBusy(null);
+    if (!r.ok) return setError(r.message);
+    await onChange();
+  }
+
+  return (
+    <Card>
+      <h2 className="inv-serif text-2xl">Diseño</h2>
+      <p className="mt-1 text-xs text-[var(--inv-ink-soft)]">
+        Podés cambiarlo cuando quieras; tus textos no se pierden.
+      </p>
+      <div role="radiogroup" aria-label="Diseño de la invitación" className="mt-4 grid grid-cols-2 gap-3">
+        {THEME_LIST.map((t) => {
+          const selected = t.id === current;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              disabled={disabled || busy !== null}
+              onClick={() => pick(t.id)}
+              className={`overflow-hidden rounded-[6px] border-2 text-left transition-colors ${
+                selected ? "border-[var(--inv-olive)]" : "border-[var(--inv-rule)] hover:border-[var(--inv-ink-soft)]"
+              }`}
+            >
+              {/* A miniature of the design: its paper, ink, accent and button. */}
+              <div
+                className="flex h-20 flex-col items-center justify-center gap-1.5"
+                style={{ background: t.palette.paper }}
+                aria-hidden
+              >
+                <span
+                  className="text-xl leading-none"
+                  style={{
+                    color: t.palette.ink,
+                    fontFamily: t.id === "rustico" ? "var(--font-fraunces)" : "var(--font-cormorant)",
+                  }}
+                >
+                  A <span style={{ color: t.palette.accent }}>&amp;</span> L
+                </span>
+                <span className="flex gap-1">
+                  {[t.palette.accent, t.palette.primary, t.palette.ruleStrong].map((c) => (
+                    <span key={c} className="h-2.5 w-2.5 rounded-full" style={{ background: c }} />
+                  ))}
+                </span>
+              </div>
+              <div className="bg-[var(--inv-card)] px-3 py-2.5">
+                <p className="text-sm font-semibold">
+                  {t.label}
+                  {t.id === "clasico" ? " · básico" : ""}
+                  {selected ? " ✓" : busy === t.id ? " …" : ""}
+                </p>
+                <p className="mt-0.5 text-xs leading-snug text-[var(--inv-ink-soft)]">{t.description}</p>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+      {error ? (
+        <div className="mt-3">
+          <Notice tone="error">{error}</Notice>
+        </div>
+      ) : null}
     </Card>
   );
 }

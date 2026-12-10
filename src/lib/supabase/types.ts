@@ -720,6 +720,10 @@ export type Database = {
         };
         Returns: Json;
       };
+      invitation_admin_set_theme: {
+        Args: { p_admin_token: string; p_theme: string };
+        Returns: Json;
+      };
       invitation_admin_remove_party: {
         Args: { p_admin_token: string; p_party_id: string };
         Returns: Json;

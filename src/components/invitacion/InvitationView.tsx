@@ -3,7 +3,10 @@ import { shortTime } from "@/lib/format";
 import { coupleNames, type Venue } from "@/lib/invitations/content";
 import { dottedDate, weddingDate } from "@/lib/invitations/format";
 import type { PublicInvitation } from "@/lib/invitations/load";
+import { themeOf } from "@/lib/invitations/themes";
 import { Countdown } from "./Countdown";
+import { EnvelopeIntro } from "./EnvelopeIntro";
+import { Ornament } from "./Ornament";
 
 /**
  * The invitation itself — one long, quiet column read on a phone, top to
@@ -17,16 +20,21 @@ export function InvitationView({
   invitation,
   rsvp,
   calendar,
+  envelope,
 }: {
   invitation: PublicInvitation;
   rsvp?: React.ReactNode;
   /** "Agregar al calendario" links, under the date. */
   calendar?: React.ReactNode;
+  /** Arrive in a sealed envelope addressed to `to` (the guest pages; not the
+   * couple's live preview). */
+  envelope?: { to: string | null };
 }) {
   const c = invitation.content;
   const names = coupleNames(c);
+  const theme = themeOf(invitation.theme);
 
-  return (
+  const page = (
     <article className="mx-auto w-full max-w-xl px-4 pb-16 sm:px-6">
       {/* ------------------------------------------------------------ cover */}
       <header className="pt-14 pb-12 text-center sm:pt-20">
@@ -41,7 +49,7 @@ export function InvitationView({
           />
         ) : null}
 
-        <p className="inv-rise text-xs tracking-[0.28em] text-[var(--inv-accent-text)] uppercase">
+        <p className="inv-kicker inv-rise text-[var(--inv-accent-text)]">
           {c.kicker ?? "Nos casamos"}
         </p>
 
@@ -49,7 +57,7 @@ export function InvitationView({
           {c.partnerA && c.partnerB ? (
             <>
               <span className="block">{c.partnerA}</span>
-              <span className="my-2 block text-[0.55em] text-[var(--inv-accent)] italic">&amp;</span>
+              <span className="inv-amp my-2 block text-[0.55em] text-[var(--inv-accent)] italic">&amp;</span>
               <span className="block">{c.partnerB}</span>
             </>
           ) : (
@@ -57,11 +65,7 @@ export function InvitationView({
           )}
         </h1>
 
-        <div className="inv-ornament inv-rise inv-rise-3 mx-auto mt-10 max-w-[16rem]" aria-hidden>
-          <svg width="8" height="8" viewBox="0 0 8 8">
-            <path d="M4 0 8 4 4 8 0 4Z" fill="currentColor" />
-          </svg>
-        </div>
+        <Ornament theme={theme.id} className="inv-rise inv-rise-3 mx-auto mt-10" />
 
         <p className="inv-serif inv-rise inv-rise-3 mt-8 text-2xl font-medium tracking-[0.12em]">
           {dottedDate(invitation.eventDate)}
@@ -132,6 +136,28 @@ export function InvitationView({
       </footer>
     </article>
   );
+
+  return (
+    // data-tema switches the CSS custom properties (invitacion.css); the
+    // structure is identical for every design.
+    <div data-tema={theme.id} className="inv-surface min-h-dvh w-full">
+      {envelope ? (
+        <EnvelopeIntro
+          theme={theme.id}
+          to={envelope.to}
+          partnerA={c.partnerA}
+          partnerB={c.partnerB}
+          names={names}
+          kicker={c.kicker ?? "Nos casamos"}
+          date={dottedDate(invitation.eventDate)}
+        >
+          {page}
+        </EnvelopeIntro>
+      ) : (
+        page
+      )}
+    </div>
+  );
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -145,8 +171,8 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function VenueCard({ label, venue }: { label: string; venue: Venue }) {
   return (
-    <div className="rounded-[3px] border border-[var(--inv-rule)] bg-[var(--inv-card)] px-6 py-7 text-center">
-      <p className="text-xs tracking-[0.24em] text-[var(--inv-accent-text)] uppercase">{label}</p>
+    <div className="inv-card px-6 py-7 text-center">
+      <p className="inv-label text-[var(--inv-accent-text)]">{label}</p>
       <p className="inv-serif mt-3 text-[1.75rem] leading-tight font-medium">{venue.name}</p>
       {venue.time ? (
         <p className="mt-2 font-mono text-sm text-[var(--inv-ink-soft)]">{shortTime(venue.time)}</p>

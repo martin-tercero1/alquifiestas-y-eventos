@@ -39,6 +39,10 @@ export default async function InvitationPage({ params }: PageProps<"/boda/[slug]
   if (!invitation) notFound();
 
   return (
-    <InvitationView invitation={invitation} calendar={<CalendarLinks invitation={invitation} />} />
+    <InvitationView
+      invitation={invitation}
+      calendar={<CalendarLinks invitation={invitation} />}
+      envelope={{ to: null }}
+    />
   );
 }

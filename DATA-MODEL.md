@@ -369,6 +369,7 @@ Views (`security_invoker`, staff only): `invitation_party_status` (party + lates
 | `invitation_mark_opened(token)` | guest page, client side | sets `opened_at` once. Not on server render: WhatsApp's preview crawler would mark every party as seen |
 | `invitation_submit_rsvp(slug, token, …)` | guest | validates seats ≤ allowed and the deadline (`business_today()`, America/Managua); ≥ 5 answers per party per minute → `rate_limited` |
 | `invitation_admin(admin_token)` | couple | invitation, headcount, full party list with tokens |
+| `invitation_admin_set_theme(admin_token, theme)` | couple | switch design (`clasico` default, `rustico`); only themes that exist in the app are accepted, though the column also reserves `minimal`/`floral` |
 | `invitation_admin_update / _save_party / _remove_party / _record_rsvp` | couple | edit content and deadline, publish/unpublish, manage parties (8-digit phones get 505), take a phone answer even past the deadline. Archived = read-only |
 
 Errors are data (`{ok: false, error: 'not_found' | 'invalid_seats' | 'rsvp_closed' | …}`), like `submit_reservation_request`. A draft, an archived invitation and a wrong token all look like `not_found`.
