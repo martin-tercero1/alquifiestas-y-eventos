@@ -112,7 +112,15 @@ Row-level security is on for every table, and `anon` has **no table access at al
 
 `products.internal_note` (staff notes like *"Stock desactualizado"*, *"Los 3 valen 500"*) is absent from the view and unreachable by any granted path. `availability_conflicts` exposes customer names and is revoked from `anon`.
 
-**Granting to `authenticated` does not keep anon out on its own.** Postgres gives `EXECUTE` on every new function to `PUBLIC`, and Supabase's default privileges grant `anon` explicitly as well. That is how `issue_comprobante` (SECURITY DEFINER, no auth check in the body) stayed callable with the publishable key for any order id until `20261108120000_revoke_anon_from_staff_definer_functions`. Every staff-only SECURITY DEFINER function therefore needs `revoke execute … from public, anon`. Since then:
+**Granting to `authenticated` does not keep anon out on its own.** Postgres gives `EXECUTE` on every new function to `PUBLIC`, and Supabase's default privileges grant `anon` explicitly as well. That is how `issue_comprobante` (SECURITY DEFINER, no auth check in the body) stayed callable with the publishable key for any order id until `20261108164650_revoke_anon_from_staff_definer_functions`.
+
+**New functions start closed to anon** since `20261211064438_functions_closed_by_default`, so a forgotten grant fails loudly instead of leaking:
+
+- A function the public site calls needs an explicit `grant execute on function … to anon`. This includes functions called inside a view anon reads: Postgres checks `EXECUTE` against the caller, not the view's owner.
+- `create or replace` keeps existing grants. `drop` + `create`, or changing the parameters, loses them: **re-grant anon in the same migration** or, for `submit_reservation_request`, public bookings stop working.
+- `authenticated` still gets new functions automatically, so a tech-admin function still needs its own check in the body.
+
+Current grants on SECURITY DEFINER functions:
 
 | SECURITY DEFINER function | anon | authenticated | Guard in the body |
 |---|---|---|---|
