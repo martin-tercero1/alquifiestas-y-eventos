@@ -1,5 +1,5 @@
 /**
- * Minimal .env.local reader, so scripts run without a dotenv dependency.
+ * Minimal .env reader (.env.development.local, then .env.local), so scripts run without a dotenv dependency.
  * Real environment variables always win over the file.
  */
 
@@ -40,8 +40,34 @@ export function checkDbUrl(url) {
   return url;
 }
 
+/**
+ * Which database scripts talk to.
+ *
+ * Local by default whenever `.env.development.local` exists (the local
+ * Supabase stack — see supabase/config.toml), so a test run or an import
+ * experiment never touches real orders by accident. Reaching the hosted
+ * project is an explicit choice:
+ *
+ *   SUPABASE_TARGET=remote pnpm import:run
+ *
+ * Without the local file nothing changes: `.env.local` is read as before.
+ */
 export function loadEnv() {
-  const path = join(ROOT, ".env.local");
+  const localPath = join(ROOT, ".env.development.local");
+  const wantRemote = process.env.SUPABASE_TARGET === "remote";
+  const useLocal = !wantRemote && existsSync(localPath);
+
+  // First file wins per key; real environment variables beat both.
+  if (useLocal) readEnvFile(localPath);
+  readEnvFile(join(ROOT, ".env.local"));
+
+  const host = process.env.SUPABASE_DB_URL
+    ? new URL(process.env.SUPABASE_DB_URL).host
+    : "(no SUPABASE_DB_URL)";
+  console.error(`[env] Supabase target: ${useLocal ? "LOCAL" : "REMOTE"} — ${host}`);
+}
+
+function readEnvFile(path) {
   if (!existsSync(path)) return;
 
   for (const line of readFileSync(path, "utf8").split("\n")) {

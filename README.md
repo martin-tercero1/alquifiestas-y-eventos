@@ -39,6 +39,22 @@ pnpm dev
 pnpm build
 ```
 
+### Local database (recommended for development)
+
+A full Supabase stack runs in Docker so development never touches real orders. Needs Docker Desktop running and the Supabase CLI (`brew install supabase/tap/supabase`).
+
+```bash
+supabase start        # first run applies every migration + seeds; later runs just start
+supabase db reset     # wipe and rebuild from migrations + seeds
+supabase stop         # free the RAM; data is kept for next start
+```
+
+- **Ports are 554xx**, not the CLI's default 543xx ([`supabase/config.toml`](supabase/config.toml)), so this stack runs alongside other local Supabase projects. Docker images are shared between projects; each project keeps its own containers and data.
+- **API** `http://127.0.0.1:55421` · **DB** `postgresql://postgres:postgres@127.0.0.1:55422/postgres` · **Studio** `http://127.0.0.1:55423`
+- **Point the app at it** with a `.env.development.local` holding the local URL and keys (`supabase status` prints them). `pnpm dev` reads that file before `.env.local`, so the dev server uses the local stack while `.env.local` keeps the hosted credentials. Delete the file to go back.
+- **Scripts follow the same rule** ([`scripts/lib/env.mjs`](scripts/lib/env.mjs)): local whenever `.env.development.local` exists, and each run prints its target. Reaching the hosted project is explicit — `SUPABASE_TARGET=remote pnpm import:run`.
+- **Seeds:** `supabase/seed/import.sql` (catalog and customers, **without prices or photos** — those live only in the hosted project) and [`supabase/seed/local-dev.sql`](supabase/seed/local-dev.sql): a staff login for `/panel` (credentials in that file) and a demo wedding invitation at `/boda/demo-ana-y-luis/demo-familia-perez`.
+
 ## Routes
 
 | Route | |
@@ -49,6 +65,8 @@ pnpm build
 | `/catalogo/[categoria]/[articulo]` | Item detail, with variant picker |
 | `/solicitar` | Reservation request — checks availability and writes a real order |
 | `/contacto` | Address, croquis, hours, WhatsApp |
+| `/boda/[slug]` · `/boda/[slug]/[token]` | Wedding invitation (Brief 06): view-only, or a party's personal link with RSVP. Never indexed |
+| `/mi-boda/[adminToken]` | The couple's private page: responses, guest list, invitation editor |
 
 Catalog pages are statically rendered and revalidate every 5 minutes, so a price entered in the database appears without a deploy.
 
@@ -65,7 +83,7 @@ pnpm import:run       # apply the import          (needs SUPABASE_DB_URL)
 pnpm import:photos    # copy photos off Odoo      (needs SUPABASE_SERVICE_ROLE_KEY)
 pnpm import:prices    # load recovered prices and quantities  (--dry-run, --estimates)
 
-pnpm db:test              # availability engine suite (needs SUPABASE_DB_URL)
+pnpm db:test              # availability + invitations suites (local stack by default)
 pnpm db:migrations        # mirror applied migrations into supabase/migrations/
 pnpm db:clear-estimates   # strip every invented price and quantity back out
 ```
