@@ -11,6 +11,7 @@ import {
   closeOrder,
   deleteOrder,
   isOverdue,
+  markMissingFound,
   CHARGE_LABEL,
   PAYMENT_KIND_LABEL,
   STATUS_LABEL,
@@ -219,9 +220,13 @@ export function DetallePedido({
           <dt className="type-label text-stone-text">Sale</dt>
           <dd className="text-base font-semibold text-ink">
             {shortDate(order.pickupDate)}
-            {order.pickupTime && (
+            {order.pickupTime ? (
               <span className="block type-mono text-sm font-normal text-stone-text">
                 {shortTime(order.pickupTime)}
+              </span>
+            ) : (
+              <span className="block text-sm font-medium text-mamey-text">
+                Hora por acordar
               </span>
             )}
           </dd>
@@ -230,9 +235,13 @@ export function DetallePedido({
           <dt className="type-label text-stone-text">Regresa</dt>
           <dd className="text-base font-semibold text-ink">
             {shortDate(order.agreedReturnDate)}
-            {order.agreedReturnTime && (
+            {order.agreedReturnTime ? (
               <span className="block type-mono text-sm font-normal text-stone-text">
                 {shortTime(order.agreedReturnTime)}
+              </span>
+            ) : (
+              <span className="block text-sm font-medium text-mamey-text">
+                Hora por acordar
               </span>
             )}
           </dd>
@@ -332,6 +341,16 @@ export function DetallePedido({
                   )}
                   {returnedNote && (
                     <p className="mt-1 text-sm text-green">Regresó: {returnedNote}</p>
+                  )}
+                  {line.missing > 0 && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => direct(() => markMissingFound(line.id, 1))}
+                      className="mt-2 min-h-10 rounded-md border border-rule px-3 text-sm font-semibold text-ink hover:border-rule-strong disabled:opacity-45"
+                    >
+                      Apareció 1 faltante
+                    </button>
                   )}
                 </div>
                 <div className="shrink-0 text-right">
