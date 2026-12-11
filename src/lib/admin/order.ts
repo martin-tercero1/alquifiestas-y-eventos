@@ -237,12 +237,19 @@ export const recordReturn = (
   orderId: string,
   lines: { order_line_id: string; returned: number; missing: number; damaged: number }[],
   returnedOn: string,
+  /** Take missing + damaged units off the inventory (stock adjustment). */
+  writeOff = true,
 ) =>
   callRpc("record_return", {
     p_order_id: orderId,
     p_lines: lines,
     p_returned_on: returnedOn,
+    p_write_off: writeOff,
   });
+
+/** A unit recorded as missing came back after all (any status, even closed). */
+export const markMissingFound = (orderLineId: string, quantity = 1) =>
+  callRpc("mark_missing_found", { p_order_line_id: orderLineId, p_quantity: quantity });
 
 export const addCharge = (
   orderId: string,
